@@ -23,23 +23,22 @@
 %global upstream_version e711383f
 
 %global saphana_prefix SAPHanaSR
-%global saphana_hash 2067519
+%global saphana_version d1dde99
 
 Name:		resource-agents-sap-hana
 Summary:	SAP HANA cluster resource agents
 Epoch:		1
-Version:	0.152.22
-Release:	1%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Version:	0.154.0
+Release:	2%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+
-URL:		https://github.com/fmherschel/SAPHanaSR
+URL:		https://github.com/SUSE/SAPHanaSR
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
 Group:		System Environment/Base
 %else
 Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
-Source1:	%{saphana_prefix}-%{saphana_hash}.tar.gz
-Patch0:		bz1738205-SAPHanaTopology-make-multi-instance-aware.patch
+Source1:	%{saphana_prefix}-%{saphana_version}.tar.gz
 
 BuildArch:	noarch
 
@@ -52,6 +51,7 @@ BuildRequires: docbook-style-xsl docbook-dtds
 %endif
 
 Requires:	resource-agents >= 4.1.1
+Conflicts:	%{name}-scaleout
 
 Requires:	/bin/bash /usr/bin/grep /bin/sed /bin/gawk
 Requires:	perl
@@ -62,14 +62,15 @@ SAP instances to be managed in a cluster environment.
 
 %prep
 %setup -q -n %{upstream_prefix}-%{upstream_version}
-%setup -T -D -a 1 -n %{upstream_prefix}-%{upstream_version}
-
-%patch0 -p1
+%setup -q -T -D -a 1 -n %{upstream_prefix}-%{upstream_version}
 
 # add SAPHana agents to Makefile.am
-mv %{saphana_prefix}-%{saphana_hash}/SAPHana/ra/SAPHana* heartbeat
+mv %{saphana_prefix}-%{saphana_version}/ra/SAPHana* heartbeat
 sed -i -e '/			SAPInstance		\\/a\			SAPHana			\\\n			SAPHanaTopology		\\' heartbeat/Makefile.am
 sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\                          ocf_heartbeat_SAPHana.7 \\\n                          ocf_heartbeat_SAPHanaTopology.7 \\' doc/man/Makefile.am
+
+# change provider company
+sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py
 
 %build
 if [ ! -f configure ]; then
@@ -99,6 +100,9 @@ make install DESTDIR=%{buildroot}
 find %{buildroot}/usr/lib/ocf ! -type d ! -iname "SAPHana*" -exec rm {} \;
 find %{buildroot}/%{_mandir} -type f ! -iname "*SAPHana*" -exec rm {} \;
 
+mkdir %{buildroot}/%{_datadir}/SAPHanaSR
+cp -r %{saphana_prefix}-%{saphana_version}/srHook %{buildroot}/%{_datadir}/SAPHanaSR
+
 ## tree fixup
 # remove docs (there is only one and they should come from doc sections in files)
 rm -rf %{buildroot}/usr/share/doc/resource-agents
@@ -110,6 +114,7 @@ rm -rf %{buildroot}
 %defattr(-,root,root)
 %{_usr}/lib/ocf/resource.d/heartbeat/SAPHana*
 %{_mandir}/man7/*SAP*
+%{_datadir}/SAPHanaSR
 
 %exclude /etc
 %exclude /usr/include
@@ -122,6 +127,11 @@ rm -rf %{buildroot}
 %exclude /usr/src
 
 %changelog
+* Fri Feb 14 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-2
+- Rebase to SAPHanaSR 0.154.0 upstream release.
+
+  Resolves: rhbz#1802104
+
 * Fri Sep  6 2019 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.152.22-1
 - SAPHanaTopology: make multi instance aware (MCOS)
 
