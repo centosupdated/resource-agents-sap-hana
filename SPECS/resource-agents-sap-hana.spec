@@ -29,7 +29,7 @@ Name:		resource-agents-sap-hana
 Summary:	SAP HANA cluster resource agents
 Epoch:		1
 Version:	0.154.0
-Release:	2%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+
 URL:		https://github.com/SUSE/SAPHanaSR
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -39,7 +39,7 @@ Group:		Productivity/Clustering/HA
 %endif
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{saphana_prefix}-%{saphana_version}.tar.gz
-Patch0:		bz1984944-SAPHana-use-actual-mode.patch
+Patch0:		bz1855885-SAPHana-use-actual-mode.patch
 
 BuildArch:	noarch
 
@@ -130,11 +130,11 @@ rm -rf %{buildroot}
 %exclude /usr/src
 
 %changelog
-* Fri Jul 23 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-2.1
+* Thu Jul 22 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-3
 - SAPHana: use actual_mode from global.ini and fallback to mode when
   it's not set
 
-  Resolves: rhbz#1984944
+  Resolves: rhbz#1855885
 
 * Fri Feb 14 2020 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-2
 - Rebase to SAPHanaSR 0.154.0 upstream release.
