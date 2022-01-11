@@ -49,11 +49,13 @@ Name:		resource-agents-sap-hana
 Summary:	SAP HANA cluster resource agents
 Epoch:		1
 Version:	0.155.0
-Release:	2%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+
 URL:		https://github.com/SUSE/SAPHanaSR
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{saphana_prefix}-%{saphana_version}.tar.gz
+Patch0:		bz2027423-1-SAPHana-remove-HANA_CALL_TIMEOUT-parameter.patch
+Patch1:		bz2027423-2-SAPHanaTopology-remove-HANA_CALL_TIMEOUT-parameter.patch
 
 BuildArch:	noarch
 
@@ -105,6 +107,9 @@ sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\         
 
 # change provider company
 sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py
+
+%patch0 -p1
+%patch1 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -188,6 +193,12 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude /usr/src
 
 %changelog
+* Tue Nov 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.155.0-3
+- SAPHana/SAPHanaTopology: remove HANA_CALL_TIMEOUT parameter from
+  metadata
+
+  Resolves: rhbz#2027423
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 1:0.155.0-2.1
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
