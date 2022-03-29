@@ -29,7 +29,7 @@ Name:		resource-agents-sap-hana
 Summary:	SAP HANA cluster resource agents
 Epoch:		1
 Version:	0.154.0
-Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Release:	7%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+
 URL:		https://github.com/SUSE/SAPHanaSR
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -40,6 +40,12 @@ Group:		Productivity/Clustering/HA
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{saphana_prefix}-%{saphana_version}.tar.gz
 Patch0:		bz1855885-SAPHana-use-actual-mode.patch
+Patch1:		bz2026727-1-SAPHana-remove-HANA_CALL_TIMEOUT-parameter.patch
+Patch2:		bz2026727-2-SAPHanaTopology-remove-HANA_CALL_TIMEOUT-parameter.patch
+Patch3:		bz2026273-1-SAPHana-SAPHanaTopology-add-systemd-support.patch
+Patch4:		bz2026273-2-SAPHana-SAPHanaTopology-suppress-systemctl-output.patch
+Patch5:		bz2026273-3-SAPHana-SAPHanaTopology-fix-unit-test-issue.patch
+Patch6:		bz2050205-SAPHana-SAPHanaTopology-fix-metadata-version.patch
 
 BuildArch:	noarch
 
@@ -74,6 +80,12 @@ sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\         
 sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py
 
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -130,6 +142,23 @@ rm -rf %{buildroot}
 %exclude /usr/src
 
 %changelog
+* Thu Feb  3 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-7
+- SAPHana/SAPHanaTopology: follow OCF standard for version and OCF
+  version in metadata
+
+  Resolves: rhbz#2050205
+
+* Tue Feb  1 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-6
+- SAPHana/SAPHanaTopology: add systemd support
+
+  Resolves: rhbz#2026273
+
+* Tue Nov 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-4
+- SAPHana/SAPHanaTopology: remove HANA_CALL_TIMEOUT parameter from
+  metadata
+
+  Resolves: rhbz#2026727
+
 * Thu Jul 22 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-3
 - SAPHana: use actual_mode from global.ini and fallback to mode when
   it's not set
