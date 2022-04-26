@@ -29,7 +29,7 @@ Name:		resource-agents-sap-hana
 Summary:	SAP HANA cluster resource agents
 Epoch:		1
 Version:	0.154.0
-Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.1
+Release:	3%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}.3
 License:	GPLv2+
 URL:		https://github.com/SUSE/SAPHanaSR
 %if 0%{?fedora} || 0%{?centos_version} || 0%{?rhel}
@@ -42,6 +42,9 @@ Source1:	%{saphana_prefix}-%{saphana_version}.tar.gz
 Patch0:		bz1855885-SAPHana-use-actual-mode.patch
 Patch1:		bz2027456-1-SAPHana-remove-HANA_CALL_TIMEOUT-parameter.patch
 Patch2:		bz2027456-2-SAPHanaTopology-remove-HANA_CALL_TIMEOUT-parameter.patch
+Patch3:		bz2043021-1-SAPHana-SAPHanaTopology-add-systemd-support.patch
+Patch4:		bz2043021-2-SAPHana-SAPHanaTopology-suppress-systemctl-output.patch
+Patch5:		bz2043021-3-SAPHana-SAPHanaTopology-fix-unit-test-issue.patch
 
 BuildArch:	noarch
 
@@ -78,6 +81,9 @@ sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{s
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -134,6 +140,11 @@ rm -rf %{buildroot}
 %exclude /usr/src
 
 %changelog
+* Thu Jan 20 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-3.3
+- SAPHana/SAPHanaTopology: add systemd support
+
+  Resolves: rhbz#2043021
+
 * Tue Nov 30 2021 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.154.0-3.1
 - SAPHana/SAPHanaTopology: remove HANA_CALL_TIMEOUT parameter from
   metadata
