@@ -23,7 +23,7 @@
 %global upstream_version e76b7d3a
 
 %global saphana_prefix SAPHanaSR
-%global saphana_version 2dea8fe
+%global saphana_version 6281418
 
 # Whether this platform defaults to using systemd as an init system
 # (needs to be evaluated prior to BuildRequires being enumerated and
@@ -48,15 +48,12 @@
 Name:		resource-agents-sap-hana
 Summary:	SAP HANA cluster resource agents
 Epoch:		1
-Version:	0.155.0
-Release:	4%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
+Version:	0.162.1
+Release:	2%{?rcver:%{rcver}}%{?numcomm:.%{numcomm}}%{?alphatag:.%{alphatag}}%{?dirty:.%{dirty}}%{?dist}
 License:	GPLv2+
 URL:		https://github.com/SUSE/SAPHanaSR
 Source0:	%{upstream_prefix}-%{upstream_version}.tar.gz
 Source1:	%{saphana_prefix}-%{saphana_version}.tar.gz
-Patch0:		bz2027423-1-SAPHana-remove-HANA_CALL_TIMEOUT-parameter.patch
-Patch1:		bz2027423-2-SAPHanaTopology-remove-HANA_CALL_TIMEOUT-parameter.patch
-Patch2:		bz2027423-3-SAPHana-SAPHanaTopology-fix-metadata-version.patch
 
 BuildArch:	noarch
 
@@ -109,9 +106,7 @@ sed -i -e '/                          ocf_heartbeat_SAPInstance.7 \\/a\         
 # change provider company
 sed -i -e 's/\("provider_company": \)"SUSE"/\1"Red Hat"/g' %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py
 
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
+#%patch0 -p1
 
 %build
 if [ ! -f configure ]; then
@@ -169,8 +164,9 @@ make install DESTDIR=%{buildroot}
 find %{buildroot}/usr/lib/ocf ! -type d ! -iname "SAPHana*" -exec rm {} \;
 find %{buildroot}/%{_mandir} -type f ! -iname "*SAPHana*" -exec rm {} \;
 
-mkdir %{buildroot}/%{_datadir}/SAPHanaSR
-cp -r %{saphana_prefix}-%{saphana_version}/srHook %{buildroot}/%{_datadir}/SAPHanaSR
+mkdir -p %{buildroot}/%{_datadir}/SAPHanaSR/srHook
+cp -r %{saphana_prefix}-%{saphana_version}/srHook/global.ini %{buildroot}/%{_datadir}/SAPHanaSR/srHook
+cp -r %{saphana_prefix}-%{saphana_version}/srHook/SAPHanaSR.py %{buildroot}/%{_datadir}/SAPHanaSR/srHook
 
 ## tree fixup
 # remove docs (there is only one and they should come from doc sections in files)
@@ -195,6 +191,11 @@ rm -rf %{buildroot}/usr/share/doc/resource-agents
 %exclude /usr/src
 
 %changelog
+* Thu Mar 23 2023 Janine Fuchs <jfuchs@redhat.com> - 0.162.1-2
+- Rebase to SAPHanaSR 0.162.1 upstream release.
+
+  Resolves: rhbz#2165700
+
 * Thu Jan 20 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.155.0-4
 - SAPHana/SAPHanaTopology: remove HANA_CALL_TIMEOUT parameter from
   metadata
